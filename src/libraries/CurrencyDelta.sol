@@ -3,8 +3,8 @@ pragma solidity ^0.8.24;
 
 import {Currency} from "../types/Currency.sol";
 
-/// @title a library to store callers' currency deltas in transient storage
-/// @dev this library implements the equivalent of a mapping, as transient storage can only be accessed in assembly
+/// @title a library to store callers' currency deltas in storage
+/// @notice Adapted for Shanghai EVM compatibility: tstore/tload replaced with sstore/sload.
 library CurrencyDelta {
     /// @notice calculates which storage slot a delta should be stored in for a given account and currency
     function _computeSlot(address target, Currency currency) internal pure returns (bytes32 hashSlot) {
@@ -18,7 +18,7 @@ library CurrencyDelta {
     function getDelta(Currency currency, address target) internal view returns (int256 delta) {
         bytes32 hashSlot = _computeSlot(target, currency);
         assembly ("memory-safe") {
-            delta := tload(hashSlot)
+            delta := sload(hashSlot)
         }
     }
 
@@ -32,11 +32,11 @@ library CurrencyDelta {
         bytes32 hashSlot = _computeSlot(target, currency);
 
         assembly ("memory-safe") {
-            previous := tload(hashSlot)
+            previous := sload(hashSlot)
         }
         next = previous + delta;
         assembly ("memory-safe") {
-            tstore(hashSlot, next)
+            sstore(hashSlot, next)
         }
     }
 }

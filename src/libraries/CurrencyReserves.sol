@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Currency} from "../types/Currency.sol";
 import {CustomRevert} from "./CustomRevert.sol";
 
+/// @notice Adapted for Shanghai EVM compatibility: tstore/tload replaced with sstore/sload.
 library CurrencyReserves {
     using CustomRevert for bytes4;
 
@@ -14,26 +15,26 @@ library CurrencyReserves {
 
     function getSyncedCurrency() internal view returns (Currency currency) {
         assembly ("memory-safe") {
-            currency := tload(CURRENCY_SLOT)
+            currency := sload(CURRENCY_SLOT)
         }
     }
 
     function resetCurrency() internal {
         assembly ("memory-safe") {
-            tstore(CURRENCY_SLOT, 0)
+            sstore(CURRENCY_SLOT, 0)
         }
     }
 
     function syncCurrencyAndReserves(Currency currency, uint256 value) internal {
         assembly ("memory-safe") {
-            tstore(CURRENCY_SLOT, and(currency, 0xffffffffffffffffffffffffffffffffffffffff))
-            tstore(RESERVES_OF_SLOT, value)
+            sstore(CURRENCY_SLOT, and(currency, 0xffffffffffffffffffffffffffffffffffffffff))
+            sstore(RESERVES_OF_SLOT, value)
         }
     }
 
     function getSyncedReserves() internal view returns (uint256 value) {
         assembly ("memory-safe") {
-            value := tload(RESERVES_OF_SLOT)
+            value := sload(RESERVES_OF_SLOT)
         }
     }
 }
