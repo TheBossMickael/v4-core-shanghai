@@ -10,19 +10,19 @@ library Lock {
     function unlock() internal {
         assembly ("memory-safe") {
             // unlock
-            tstore(IS_UNLOCKED_SLOT, true)
+            sstore(IS_UNLOCKED_SLOT, true)
         }
     }
 
     function lock() internal {
         assembly ("memory-safe") {
-            tstore(IS_UNLOCKED_SLOT, false)
+            sstore(IS_UNLOCKED_SLOT, false)
         }
     }
 
     function isUnlocked() internal view returns (bool unlocked) {
         assembly ("memory-safe") {
-            unlocked := tload(IS_UNLOCKED_SLOT)
+            unlocked := sload(IS_UNLOCKED_SLOT)
         }
     }
 }

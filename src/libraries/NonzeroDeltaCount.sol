@@ -11,15 +11,15 @@ library NonzeroDeltaCount {
 
     function read() internal view returns (uint256 count) {
         assembly ("memory-safe") {
-            count := tload(NONZERO_DELTA_COUNT_SLOT)
+            count := sload(NONZERO_DELTA_COUNT_SLOT)
         }
     }
 
     function increment() internal {
         assembly ("memory-safe") {
-            let count := tload(NONZERO_DELTA_COUNT_SLOT)
+            let count := sload(NONZERO_DELTA_COUNT_SLOT)
             count := add(count, 1)
-            tstore(NONZERO_DELTA_COUNT_SLOT, count)
+            sstore(NONZERO_DELTA_COUNT_SLOT, count)
         }
     }
 
@@ -27,9 +27,9 @@ library NonzeroDeltaCount {
     /// Current usage ensures this will not happen because we call decrement with known boundaries (only up to the number of times we call increment).
     function decrement() internal {
         assembly ("memory-safe") {
-            let count := tload(NONZERO_DELTA_COUNT_SLOT)
+            let count := sload(NONZERO_DELTA_COUNT_SLOT)
             count := sub(count, 1)
-            tstore(NONZERO_DELTA_COUNT_SLOT, count)
+            sstore(NONZERO_DELTA_COUNT_SLOT, count)
         }
     }
 }

@@ -9,7 +9,7 @@ abstract contract Exttload is IExttload {
     /// @inheritdoc IExttload
     function exttload(bytes32 slot) external view returns (bytes32) {
         assembly ("memory-safe") {
-            mstore(0, tload(slot))
+            mstore(0, sload(slot))
             return(0, 0x20)
         }
     }
@@ -29,7 +29,7 @@ abstract contract Exttload is IExttload {
             let end := add(memptr, shl(5, slots.length))
             let calldataptr := slots.offset
             for {} 1 {} {
-                mstore(memptr, tload(calldataload(calldataptr)))
+                mstore(memptr, sload(calldataload(calldataptr)))
                 memptr := add(memptr, 0x20)
                 calldataptr := add(calldataptr, 0x20)
                 if iszero(lt(memptr, end)) { break }
